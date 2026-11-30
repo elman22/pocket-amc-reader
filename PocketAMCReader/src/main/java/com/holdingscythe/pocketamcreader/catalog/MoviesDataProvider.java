@@ -390,7 +390,9 @@ public class MoviesDataProvider extends ContentProvider implements FilterQueryPr
     }
 
     /**
-     * Update projection so only required fields are loaded from database
+     * Update projection so only required fields are loaded from database.
+     *
+     * @param sortOrder the sort order from the preferences, its column is always loaded
      */
     private void updateProjection(String sortOrder) {
         HashSet<String> projection = new HashSet<>();
@@ -403,8 +405,11 @@ public class MoviesDataProvider extends ContentProvider implements FilterQueryPr
         projection.add(Movies.PICTURE);
         projection.add(Movies.NUMBER);
 
-        // Always add sorting column
-        projection.add(Movies.SettingsSortFieldsMap.get(sortOrder));
+        // Always add sorting column (an unknown sort order, e.g. from an old version, must not add a null column)
+        String sortField = Movies.SettingsSortFieldsMap.get(sortOrder);
+        if (sortField != null) {
+            projection.add(sortField);
+        }
 
         // Shown fields
         String[] listFields1 = Objects.requireNonNull(this.preferences.getString(SettingsConstants.KEY_PREF_MOVIES_LIST_LINE1,
@@ -580,6 +585,8 @@ public class MoviesDataProvider extends ContentProvider implements FilterQueryPr
 
     /**
      * Distinct picture paths (movie pictures and extras) exactly as stored in the catalog
+     *
+     * @return the paths in the order they were found, without empty ones
      */
     public java.util.List<String> getPicturePaths() {
         java.util.LinkedHashSet<String> paths = new java.util.LinkedHashSet<>();
