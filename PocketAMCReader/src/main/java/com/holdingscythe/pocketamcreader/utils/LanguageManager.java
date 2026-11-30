@@ -18,11 +18,18 @@
 
 package com.holdingscythe.pocketamcreader.utils;
 
+import android.content.Context;
+import android.content.res.Configuration;
+import android.os.Build;
+
+import com.holdingscythe.pocketamcreader.settings.SettingsConstants;
+
 import java.util.Locale;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
+import androidx.preference.PreferenceManager;
 
 /**
  * Applies and reads the application language.
@@ -31,6 +38,9 @@ import androidx.core.os.LocaleListCompat;
  * delegates to the platform per-app language support (so the choice stays in sync with the system settings), on older
  * versions AppCompat stores the choice itself (see {@code AppLocalesMetadataHolderService} in the manifest). Running
  * activities are recreated automatically.
+ * <p>
+ * AppCompat applies the language only to activities. Code which runs without an activity (e.g. the notification of
+ * the catalog import) gets the same language from {@link #localize(Context)}.
  * <p>
  * {@link #SYSTEM} means the system language. When the system language is not translated, Android falls back to the
  * default resources, which are English.
@@ -52,6 +62,37 @@ public final class LanguageManager {
      */
     public static void apply(@NonNull String value) {
         AppCompatDelegate.setApplicationLocales(toLocales(value));
+    }
+
+    /**
+     * Returns a context with the application language, for code which runs without an activity, such as the
+     * notification of the catalog import (worker). Strings of the returned context follow the language chosen in the
+     * application.
+     * <p>
+     * From Android 13 (API 33) the platform applies the language to every context of the application, so the context
+     * is returned as it is. On older versions AppCompat applies the language only to activities, and the choice is
+     * not known to AppCompat until the first activity starts (the worker may run before that), so it is read from
+     * the preferences, where the language setting is stored.
+     *
+     * @param context application or activity context
+     * @return a context with the language of the application, or {@code context} when the system language is used
+     */
+    @NonNull
+    public static Context localize(@NonNull Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            return context;
+
+        String stored = PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(SettingsConstants.KEY_PREF_LANGUAGE, null);
+        LocaleListCompat locales = stored == null ? AppCompatDelegate.getApplicationLocales() : toLocales(stored);
+
+        Locale locale = locales.isEmpty() ? null : locales.get(0);
+        if (locale == null)
+            return context;
+
+        Configuration configuration = new Configuration(context.getResources().getConfiguration());
+        configuration.setLocale(locale);
+        return context.createConfigurationContext(configuration);
     }
 
     /**

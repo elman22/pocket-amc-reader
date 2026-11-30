@@ -33,6 +33,7 @@ import com.holdingscythe.pocketamcreader.catalog.MoviesDataProvider;
 import com.holdingscythe.pocketamcreader.catalog.MoviesSAXHandler;
 import com.holdingscythe.pocketamcreader.settings.SettingsConstants;
 import com.holdingscythe.pocketamcreader.utils.CatalogReader;
+import com.holdingscythe.pocketamcreader.utils.LanguageManager;
 import com.holdingscythe.pocketamcreader.utils.ProgressFilterInputStream;
 import com.holdingscythe.pocketamcreader.utils.SafHelper;
 import com.holdingscythe.pocketamcreader.utils.SharedObjects;
@@ -316,12 +317,14 @@ public class CatalogImportWorker extends Worker {
     /**
      * Creates the notification of the import and the information for promoting the worker to a foreground service.
      * The foreground service type is passed from Android 10 (API 29), where it was introduced. Before that, the
-     * service has no type (the type declared in the manifest is used from Android 10 only).
+     * service has no type (the type declared in the manifest is used from Android 10 only). The texts, including the
+     * name of the notification channel, are in the language of the application ({@link LanguageManager#localize}).
      *
      * @return information about the foreground service of the import
      */
     private ForegroundInfo createForegroundInfo() {
-        Context context = getApplicationContext();
+        // Texts follow the language chosen in the application, not only the system language
+        Context context = LanguageManager.localize(getApplicationContext());
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(CHANNEL_ID,

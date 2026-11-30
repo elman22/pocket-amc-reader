@@ -47,7 +47,6 @@ along with Pocket AMC Reader.  If not, see <http://www.gnu.org/licenses/>.
             android:entries="@array/pref_setting_language_names"
             android:entryValues="@array/pref_setting_language_values"
             android:key="settingLanguage"
-            android:persistent="false"
             android:title="@string/pref_setting_language"
             app:useSimpleSummaryProvider="true" />
         <ListPreference

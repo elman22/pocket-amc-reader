@@ -56,8 +56,9 @@ import androidx.preference.PreferenceFragmentCompat;
 /**
  * Settings Fragment.
  * <p>
- * Besides the shared preferences it manages the application language, which is not stored in the preferences: the
- * language is owned by {@link LanguageManager}, so it stays in sync with the Android per-app language settings.
+ * Besides the shared preferences it manages the application language. The language is owned by
+ * {@link LanguageManager}, so the value shown here is always read from it (it stays in sync with the Android per-app
+ * language settings); the stored preference is only a copy for code which runs without an activity.
  * Created by Elman on 5.7.2014.
  */
 public class SettingsFragment extends PreferenceFragmentCompat implements SharedPreferences
@@ -106,8 +107,9 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
     }
 
     /**
-     * Shows the current application language and applies a new one when selected. The preference is not persistent;
-     * activities are recreated by {@link LanguageManager#apply(String)}, so no restart is needed.
+     * Shows the current application language and applies a new one when selected. The shown value is read from
+     * {@link LanguageManager}, which also refreshes the stored copy; activities are recreated by
+     * {@link LanguageManager#apply(String)}, so no restart is needed.
      */
     private void setupLanguagePreference() {
         ListPreference languagePref = findPreference(SettingsConstants.KEY_PREF_LANGUAGE);
