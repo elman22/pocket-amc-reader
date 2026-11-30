@@ -28,6 +28,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.os.Bundle;
+import android.text.InputType;
 import android.text.method.DigitsKeyListener;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -53,6 +54,7 @@ import com.holdingscythe.pocketamcreader.filters.FilterOperator;
 import com.holdingscythe.pocketamcreader.filters.Filters;
 import com.holdingscythe.pocketamcreader.settings.SettingsActivity;
 import com.holdingscythe.pocketamcreader.settings.SettingsConstants;
+import com.holdingscythe.pocketamcreader.utils.DecimalInput;
 import com.holdingscythe.pocketamcreader.utils.FragmentUtils;
 import com.holdingscythe.pocketamcreader.utils.SharedObjects;
 
@@ -67,6 +69,8 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.widget.SearchView;
 import androidx.core.os.BundleCompat;
 import androidx.core.view.MenuProvider;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.Lifecycle;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -823,7 +827,11 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
     }
 
     /**
-     * Function to add new filter from wizard - 3rd step
+     * Function to add new filter from wizard - 3rd step. When the value is typed, the input is focused and the keyboard
+     * is shown with the dialog, without tapping into the input. Numbers use the number keyboard.
+     *
+     * @param field    the field to filter by
+     * @param operator the operator chosen in the previous step
      */
     private void addFilterThirdStep(final FilterField field, final FilterOperator operator) {
         // This step is not needed when operator equals "is (not) null"
@@ -843,7 +851,9 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         builder.setTitle(mFilters.getFilterFieldHumanName(field.resId()) + " " + getString(operator.resId()));
 
+        final EditText filterValueView;
         if (field.type() == Movies.FILTER_TYPE_BOOLEAN) {
+            filterValueView = null;
             // If filter type boolean show list yes/no
             final String[] booleanValues = new String[]{getString(R.string.details_boolean_true),
                     getString(R.string.details_boolean_false)};
@@ -855,16 +865,20 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
         } else {
             // Prepare view with text input
             View filterView = requireActivity().getLayoutInflater().inflate(R.layout.filter_input, null);
-            final EditText filterValueView = filterView.findViewById(R.id.filterValue);
+            filterValueView = filterView.findViewById(R.id.filterValue);
             if (field.type() == Movies.FILTER_TYPE_NUMBER) {
-                DigitsKeyListener digitsKeyListener = DigitsKeyListener.getInstance(false, true);
-                filterValueView.setKeyListener(digitsKeyListener);
+                // Digits and both decimal separators (the comma is converted when the filter is added). A custom
+                // list of characters has no number keyboard of its own, so the input type is set separately.
+                filterValueView.setKeyListener(DigitsKeyListener.getInstance(DecimalInput.ACCEPTED_CHARS));
+                filterValueView.setRawInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
             }
             builder.setView(filterView);
 
             // Prepare positive button
             builder.setPositiveButton(getString(R.string.dialog_positive), (dialog, button) -> {
                 String filterValue = filterValueView.getText().toString();
+                if (field.type() == Movies.FILTER_TYPE_NUMBER)
+                    filterValue = DecimalInput.normalize(filterValue);
                 mFilters.addFilter(new Filter(field, operator, filterValue));
                 refreshList();
             });
@@ -876,11 +890,18 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
 
         AlertDialog alertDialog = builder.create();
 
-        if (field.type() == Movies.FILTER_TYPE_TEXT || field.type() == Movies.FILTER_TYPE_NUMBER) {
+        if (filterValueView != null) {
             // The keyboard is shown with the dialog and hidden when it is dismissed
             Window window = alertDialog.getWindow();
             if (window != null) {
                 window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+
+                // The window flag alone is not reliable (e.g. Android 11+, or after another dialog was closed), so
+                // the input is focused and the keyboard is requested when the dialog is shown
+                alertDialog.setOnShowListener(dialog -> {
+                    filterValueView.requestFocus();
+                    WindowCompat.getInsetsController(window, filterValueView).show(WindowInsetsCompat.Type.ime());
+                });
             }
         }
         alertDialog.show();
