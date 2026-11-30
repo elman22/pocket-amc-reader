@@ -33,7 +33,7 @@ android {
         applicationId "com.holdingscythe.pocketamcreader"
         minSdk 24
         targetSdk((project.findProperty('amc.targetSdk') ?: 37) as int)
-        versionCode 109
+        versionCode 110
         versionName appVersionName
     }
 
