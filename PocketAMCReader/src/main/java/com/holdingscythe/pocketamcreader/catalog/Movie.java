@@ -294,6 +294,22 @@ public class Movie {
     }
 
     /**
+     * Converts a catalog value to the quantity used to choose a plural form. The catalog may contain any text, so a
+     * value which is not a whole number must not crash the detail screen.
+     *
+     * @param value value from the catalog
+     * @return the number, or {@code null} when the value is not a whole number (no plural form can be chosen)
+     */
+    @Nullable
+    private static Integer parseQuantity(String value) {
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /**
      * Fill string from database into view. String can be clickable visibly or invisibly.
      * Params: column name, data type
      */
@@ -354,10 +370,18 @@ public class Movie {
                     mActivity.getString(R.string.string_extension_separator) + value;
             case EXT_STRING_SUFFIX_PADDED -> value += mActivity.getString(R.string.string_extension_separator) +
                     mActivity.getString(valueExtensionId);
-            case EXT_PLURALS_PREFIX_PADDED -> value = mActivity.getResources().getQuantityString(valueExtensionId,
-                    Integer.parseInt(value)) + mActivity.getString(R.string.string_extension_separator) + value;
-            case EXT_PLURALS_SUFFIX_PADDED -> value += mActivity.getString(R.string.string_extension_separator) +
-                    mActivity.getResources().getQuantityString(valueExtensionId, Integer.parseInt(value));
+            case EXT_PLURALS_PREFIX_PADDED -> {
+                Integer quantity = parseQuantity(value);
+                if (quantity != null)
+                    value = mActivity.getResources().getQuantityString(valueExtensionId, quantity)
+                            + mActivity.getString(R.string.string_extension_separator) + value;
+            }
+            case EXT_PLURALS_SUFFIX_PADDED -> {
+                Integer quantity = parseQuantity(value);
+                if (quantity != null)
+                    value += mActivity.getString(R.string.string_extension_separator)
+                            + mActivity.getResources().getQuantityString(valueExtensionId, quantity);
+            }
         }
 
         // Fill strings into views
