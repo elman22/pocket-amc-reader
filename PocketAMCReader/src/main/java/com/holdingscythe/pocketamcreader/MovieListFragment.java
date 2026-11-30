@@ -476,7 +476,11 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
     }
 
     /**
-     * Create menu for main activity
+     * Create menu for main activity. The search in the menu is restored (expanded with the previous text) when the
+     * menu is created again, e.g. after coming back from the detail of a movie.
+     *
+     * @param menu     the menu to fill
+     * @param inflater inflater of the menu resources
      */
     private void createMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
         // Store reference for future use
@@ -507,6 +511,8 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
             mSearchMenuItem.expandActionView();
             Objects.requireNonNull(searchView).setQuery(mFilterQuery, false);
             mMoviesAdapter.getFilter().filter(mFilterQuery);
+            // Show the restored search without opening the keyboard
+            searchView.clearFocus();
         }
 
         Objects.requireNonNull(searchView).setOnQueryTextListener(new SearchView.OnQueryTextListener() {
@@ -517,6 +523,12 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
 
             @Override
             public boolean onQueryTextChange(String newText) {
+                // The search view empties its text when the menu is removed, which happens when the list is paused
+                // (e.g. a movie is opened). That is not a change made by the user and must not clear the search,
+                // otherwise it would be lost when coming back from the detail.
+                if (!getViewLifecycleOwner().getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED))
+                    return true;
+
                 mMoviesAdapter.getFilter().filter(newText);
                 mFilterQuery = newText;
                 return true;
