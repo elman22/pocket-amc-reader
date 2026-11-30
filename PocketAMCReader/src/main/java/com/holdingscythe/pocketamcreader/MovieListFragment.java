@@ -45,6 +45,7 @@ import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
+import com.google.android.material.appbar.AppBarLayout;
 import com.holdingscythe.pocketamcreader.catalog.Movies;
 import com.holdingscythe.pocketamcreader.catalog.MoviesAdapter;
 import com.holdingscythe.pocketamcreader.catalog.MoviesDataProvider;
@@ -730,7 +731,9 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
     }
 
     /**
-     * Refresh list view
+     * Refresh list view. The list starts from the top again and the header (title bar, number of movies and summary
+     * of the filters) is shown completely, also when it was scrolled away before, so the result of a change of the
+     * filters is always visible together with the filters.
      */
     private void refreshList() {
         if (mMoviesDataProvider != null && mRecyclerView != null) {
@@ -751,6 +754,11 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
 
             // Scroll to top
             mRecyclerView.scrollToPosition(0);
+
+            // Show the whole header, no animation when the list is not on the screen (e.g. a filter set in the detail)
+            AppBarLayout appBarLayout = requireActivity().findViewById(R.id.list_app_bar);
+            if (appBarLayout != null)
+                appBarLayout.setExpanded(true, isResumed());
         }
     }
 
