@@ -469,8 +469,8 @@ public class MovieDetailFragment extends Fragment implements OnClickListener {
         String val = filter.getHumanValue();
         if (SharedObjects.getInstance().movieListFragment != null && val != null && !val.isEmpty()) {
             SharedObjects.getInstance().movieListFragment.addExternalFilter(filter);
-            if (getActivity() instanceof MovieDetailActivity) {
-                getActivity().finish();
+            if (getActivity() instanceof MovieDetailActivity detailActivity) {
+                detailActivity.finish();
             }
         }
     }

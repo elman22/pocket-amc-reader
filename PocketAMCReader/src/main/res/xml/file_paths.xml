@@ -18,9 +18,12 @@ You should have received a copy of the GNU General Public License
 along with Pocket AMC Reader.  If not, see <http://www.gnu.org/licenses/>.
 -->
 
-<!-- Files the app may hand to other applications (e.g. a movie file from the "file path" field) -->
+<!--
+Files the app may hand to other applications (e.g. a movie file from the "file path" field). The internal files
+folder (copied pictures, app data) is deliberately not listed: nothing there is shared, and a link in a catalog
+must not be able to hand it over.
+-->
 <paths>
     <external-path name="external" path="." />
     <external-files-path name="external_files" path="." />
-    <files-path name="internal_files" path="." />
 </paths>

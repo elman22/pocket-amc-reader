@@ -78,6 +78,7 @@ public final class CatalogFiles {
 
     /**
      * Copy referenced pictures from the granted folder and remove pictures which are not referenced anymore.
+     * A referenced picture which can't be found in the granted folder keeps its previous copy.
      *
      * @param relativePaths picture paths exactly as stored in the catalog (relative to the catalog folder)
      * @throws IOException when canceled by the progress callback
@@ -117,6 +118,11 @@ public final class CatalogFiles {
                 continue;
             }
 
+            // Every referenced picture stays, also when the source can't be found right now (folder not readable
+            // for a moment, memory card removed, ...). Otherwise, the copy made earlier would be deleted below and
+            // never copied again, as the synchronization is not repeated until the catalog changes.
+            keep.add(destinationCanonical);
+
             TreeIndex.Entry source = index.resolve(normalized);
             if (source == null) {
                 if (S.VERBOSE)
@@ -124,8 +130,6 @@ public final class CatalogFiles {
                 failed++;
                 continue;
             }
-
-            keep.add(destinationCanonical);
 
             if (isUpToDate(destination, source))
                 continue;
