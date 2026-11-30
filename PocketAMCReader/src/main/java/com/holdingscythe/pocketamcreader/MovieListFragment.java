@@ -254,9 +254,8 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
         @Override
         public void onDateSet(DatePicker view, int year, int monthOfYear, int dayOfMonth) {
             if (!mIsFilterSet) {
-                String filterValue = year + "-"
-                        + String.format("%2s", (monthOfYear + 1)).replace(' ', '0') + "-"
-                        + String.format("%2s", dayOfMonth).replace(' ', '0');
+                // Same format as the dates in the catalog (yyyy-MM-dd), independent of the application language
+                String filterValue = String.format(Locale.US, "%04d-%02d-%02d", year, monthOfYear + 1, dayOfMonth);
                 mFilters.addFilter(new Filter(mFilterField, mFilterOperator, filterValue));
                 mIsFilterSet = true;
                 refreshList();

@@ -121,7 +121,7 @@ public class CustomFields {
                 try {
                     Date parsedDate = SharedObjects.getInstance().dateAddedFormat.parse(value);
                     if (parsedDate != null) {
-                        value = SharedObjects.getInstance().dateFormat.format(parsedDate);
+                        value = SharedObjects.getInstance().getDateFormat().format(parsedDate);
                     } else {
                         value = "";
                     }

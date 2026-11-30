@@ -80,7 +80,7 @@ public class Filter implements Serializable {
                 assert mValue != null;
                 Date date = SharedObjects.getInstance().dateAddedFormat.parse(mValue);
                 if (date != null) {
-                    return SharedObjects.getInstance().dateFormat.format(date);
+                    return SharedObjects.getInstance().getDateFormat().format(date);
                 } else {
                     throw new Exception();
                 }

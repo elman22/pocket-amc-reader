@@ -56,19 +56,19 @@ import androidx.recyclerview.widget.RecyclerView;
 public class MoviesAdapter extends CursorRecyclerAdapter<MoviesAdapter.MovieHolder> implements FastScrollRecyclerView
         .SectionedAdapter {
     private final Context mContext;
-    private Boolean mShowThumbs;
-    private Boolean mShowTitle;
+    private boolean mShowThumbs;
+    private boolean mShowTitle;
     private String mPicturesFolder;
     private String mSortedField;
     private String[] mListFieldsLine1;
     private String[] mListFieldsLine2;
     private String[] mListFieldsLine3;
-    private Boolean mSettingListForceSortField;
+    private boolean mSettingListForceSortField;
     private String mSettingMoviesListSeparator;
     private String mSettingMovieListOrderField;
     private RequestOptions mImageOptions;
     private Calendar mCalendar;
-    private Boolean mColorTagTitle;
+    private boolean mColorTagTitle;
 
     // Position of the movie which is displayed in the detail pane (two-pane layout), NO_POSITION when there is none
     private int mActivatedPosition = RecyclerView.NO_POSITION;
@@ -336,6 +336,13 @@ public class MoviesAdapter extends CursorRecyclerAdapter<MoviesAdapter.MovieHold
         //</editor-fold>
     }
 
+    /**
+     * Returns the text of the bubble of the fast scroller for the current sort field: the first letter of titles,
+     * or the year of dates. The cursor is not always at {@code position}, this is intentional for performance.
+     *
+     * @param position position of the item in the list
+     * @return section name, never {@code null}
+     */
     @NonNull
     @Override
     public String getSectionName(int position) {
@@ -357,7 +364,7 @@ public class MoviesAdapter extends CursorRecyclerAdapter<MoviesAdapter.MovieHold
                         value = value.isEmpty() ? "" : value.substring(0, 1).toUpperCase(Locale.getDefault());
                 case Movies.DATE, Movies.DATE_WATCHED -> {
                     try {
-                        Date date = SharedObjects.getInstance().dateFormat.parse(value);
+                        Date date = SharedObjects.getInstance().dateAddedFormat.parse(value);
                         if (date != null) {
                             mCalendar.setTime(date);
                             value = String.valueOf(mCalendar.get(Calendar.YEAR));
@@ -443,7 +450,7 @@ public class MoviesAdapter extends CursorRecyclerAdapter<MoviesAdapter.MovieHold
                     value += mContext.getString(R.string.rating_suffix_list);
             }
             case Movies.CHECKED -> {
-                if (value != null && value.equals(S.CATALOG_TRUE))
+                if (S.CATALOG_TRUE.equals(value))
                     value = mContext.getString(R.string.list_seen_true);
                 else
                     value = mContext.getString(R.string.list_seen_false);
@@ -453,7 +460,7 @@ public class MoviesAdapter extends CursorRecyclerAdapter<MoviesAdapter.MovieHold
                     try {
                         Date date = SharedObjects.getInstance().dateAddedFormat.parse(value);
                         if (date != null) {
-                            value = SharedObjects.getInstance().dateFormat.format(date);
+                            value = SharedObjects.getInstance().getDateFormat().format(date);
                         } else {
                             value = "";
                         }

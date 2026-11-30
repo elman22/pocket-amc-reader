@@ -409,7 +409,7 @@ public class Movie {
                     try {
                         Date parsedDate = SharedObjects.getInstance().dateAddedFormat.parse(value);
                         assert parsedDate != null;
-                        value = SharedObjects.getInstance().dateFormat.format(parsedDate);
+                        value = SharedObjects.getInstance().getDateFormat().format(parsedDate);
                     } catch (Exception e) {
                         // don't do anything, keep date as is
                     }

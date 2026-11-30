@@ -39,13 +39,14 @@ public class SharedObjects {
     public SQLiteStatement dbInsertStatement;
     public SQLiteStatement dbInsertCustomStatement;
     public SQLiteStatement dbInsertExtraStatement;
-    public Integer dbReferences = 0;
+    public int dbReferences = 0;
 
     // Global variables
     public String[] moviesProjection = Movies.MOVIES_PROJECTION;
     public SharedPreferences preferences;
     public final SimpleDateFormat dateAddedFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-    public final DateFormat dateFormat = DateFormat.getDateInstance();
+    private DateFormat dateFormat;
+    private Locale dateFormatLocale;
     public int deviceWidthPixels = 0;
     public int actionBarHeight = 0;
     public int heroImageHeight = 0;
@@ -65,6 +66,22 @@ public class SharedObjects {
 
     protected SharedObjects() {
         // Exists only to defeat instantiation.
+    }
+
+    /**
+     * Returns the format used to show dates to the user. The format follows the language of the application, so it is
+     * created again when the language is changed (see {@link LanguageManager}), instead of being created only once
+     * when the application starts. Not thread-safe, use it from the UI thread.
+     *
+     * @return the date format for the current locale
+     */
+    public DateFormat getDateFormat() {
+        Locale locale = Locale.getDefault();
+        if (dateFormat == null || !locale.equals(dateFormatLocale)) {
+            dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT, locale);
+            dateFormatLocale = locale;
+        }
+        return dateFormat;
     }
 
     public static SharedObjects getInstance() {
