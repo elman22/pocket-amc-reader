@@ -620,29 +620,17 @@ public class TouchImageView extends androidx.appcompat.widget.AppCompatImageView
         float scaleY = (float) viewHeight / drawableHeight;
 
         switch (mScaleType) {
-            case CENTER:
-                scaleX = scaleY = 1;
-                break;
-
-            case CENTER_CROP:
-                scaleX = scaleY = Math.max(scaleX, scaleY);
-                break;
-
-            case CENTER_INSIDE:
-                scaleX = scaleY = Math.min(1, Math.min(scaleX, scaleY));
-
-            case FIT_CENTER:
-                scaleX = scaleY = Math.min(scaleX, scaleY);
-                break;
-
-            case FIT_XY:
-                break;
-
-            default:
-                //
-                // FIT_START and FIT_END not supported
-                //
-                throw new UnsupportedOperationException("TouchImageView does not support FIT_START or FIT_END");
+            case CENTER -> scaleX = scaleY = 1;
+            case CENTER_CROP -> scaleX = scaleY = Math.max(scaleX, scaleY);
+            // CENTER_INSIDE previously fell through to FIT_CENTER (missing break), so it also enlarged small images
+            case CENTER_INSIDE -> scaleX = scaleY = Math.min(1, Math.min(scaleX, scaleY));
+            case FIT_CENTER -> scaleX = scaleY = Math.min(scaleX, scaleY);
+            case FIT_XY -> {
+                // keep the scale of each axis
+            }
+            // FIT_START and FIT_END not supported
+            default -> throw new UnsupportedOperationException(
+                    "TouchImageView does not support FIT_START or FIT_END");
 
         }
 
@@ -876,14 +864,13 @@ public class TouchImageView extends androidx.appcompat.widget.AppCompatImageView
 
             if (state == State.NONE || state == State.DRAG || state == State.FLING) {
                 switch (event.getAction()) {
-                    case MotionEvent.ACTION_DOWN:
+                    case MotionEvent.ACTION_DOWN -> {
                         last.set(curr);
                         if (fling != null)
                             fling.cancelFling();
                         setState(State.DRAG);
-                        break;
-
-                    case MotionEvent.ACTION_MOVE:
+                    }
+                    case MotionEvent.ACTION_MOVE -> {
                         if (state == State.DRAG) {
                             float deltaX = curr.x - last.x;
                             float deltaY = curr.y - last.y;
@@ -893,12 +880,11 @@ public class TouchImageView extends androidx.appcompat.widget.AppCompatImageView
                             fixTrans();
                             last.set(curr.x, curr.y);
                         }
-                        break;
-
-                    case MotionEvent.ACTION_UP:
-                    case MotionEvent.ACTION_POINTER_UP:
-                        setState(State.NONE);
-                        break;
+                    }
+                    case MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> setState(State.NONE);
+                    default -> {
+                        // other actions are not handled here
+                    }
                 }
             }
 

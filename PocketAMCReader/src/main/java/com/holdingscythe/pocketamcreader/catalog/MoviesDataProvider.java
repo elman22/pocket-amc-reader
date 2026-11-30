@@ -41,10 +41,13 @@ import com.holdingscythe.pocketamcreader.settings.SettingsConstants;
 import com.holdingscythe.pocketamcreader.utils.SharedObjects;
 import com.holdingscythe.pocketamcreader.utils.Utils;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import androidx.annotation.NonNull;
 import androidx.preference.PreferenceManager;
@@ -588,8 +591,8 @@ public class MoviesDataProvider extends ContentProvider implements FilterQueryPr
      *
      * @return the paths in the order they were found, without empty ones
      */
-    public java.util.List<String> getPicturePaths() {
-        java.util.LinkedHashSet<String> paths = new java.util.LinkedHashSet<>();
+    public List<String> getPicturePaths() {
+        Set<String> paths = new LinkedHashSet<>();
         String[] queries = {
                 "SELECT DISTINCT [" + Movies.PICTURE + "] FROM " + TABLE_NAME,
                 "SELECT DISTINCT [" + Movies.E_PICTURE + "] FROM " + TABLE_NAME_EXTRAS
@@ -605,7 +608,7 @@ public class MoviesDataProvider extends ContentProvider implements FilterQueryPr
             }
         }
 
-        return new java.util.ArrayList<>(paths);
+        return new ArrayList<>(paths);
     }
 
     public void createIndexes() {
