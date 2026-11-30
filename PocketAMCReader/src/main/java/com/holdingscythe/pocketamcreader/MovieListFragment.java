@@ -59,6 +59,7 @@ import com.holdingscythe.pocketamcreader.utils.SharedObjects;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -244,7 +245,7 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
     protected class FilterDatePickerListener implements DatePickerDialog.OnDateSetListener {
         private final FilterField mFilterField;
         private final FilterOperator mFilterOperator;
-        private Boolean mIsFilterSet = false; // workaround because Android calls onDateSet twice
+        private boolean mIsFilterSet = false; // workaround because Android calls onDateSet twice
 
         FilterDatePickerListener(FilterField filterField, FilterOperator filterOperator) {
             mFilterField = filterField;
@@ -436,11 +437,11 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
         super.onAttach(activity);
 
         // Activities containing this fragment must implement its callbacks.
-        if (!(activity instanceof Callbacks)) {
+        if (!(activity instanceof Callbacks callbacks)) {
             throw new IllegalStateException("Activity must implement fragment's callbacks.");
         }
 
-        mCallbacks = (Callbacks) activity;
+        mCallbacks = callbacks;
     }
 
     @Override
