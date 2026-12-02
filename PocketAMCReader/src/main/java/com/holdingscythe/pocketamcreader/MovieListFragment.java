@@ -353,8 +353,12 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
                     (requireActivity().getApplicationContext());
         }
 
-        // Setup filters from bundle if available
-        if (savedInstanceState != null && savedInstanceState.containsKey(STATE_FILTERS)) {
+        // Setup filters: when the screen is created again, take the latest filters (a filter may have been added in
+        // the detail while the saved state of this screen was already taken), or the saved ones when the process was
+        // restarted in the meantime
+        if (savedInstanceState != null && SharedObjects.getInstance().filters != null) {
+            mFilters = SharedObjects.getInstance().filters;
+        } else if (savedInstanceState != null && savedInstanceState.containsKey(STATE_FILTERS)) {
             try {
                 mFilters = BundleCompat.getSerializable(savedInstanceState, STATE_FILTERS, Filters.class);
             } catch (Exception ex) {
@@ -366,6 +370,7 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
         }
         assert mFilters != null;
         mFilters.setContext(getActivity());
+        SharedObjects.getInstance().filters = mFilters;
 
         // Setup filter query from bundle
         if (savedInstanceState != null && savedInstanceState.containsKey(STATE_FILTER_QUERY)) {
@@ -655,6 +660,9 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
             shared.movieListFragment = null;
         if (shared.recyclerMovieAdapter == mMoviesAdapter)
             shared.recyclerMovieAdapter = null;
+        // Kept while the screen is only created again (rotation), released when it is closed for good
+        if (shared.filters == mFilters && (getActivity() == null || getActivity().isFinishing()))
+            shared.filters = null;
 
         if (mMoviesAdapter != null && mMoviesAdapter.getCursor() != null) {
             mMoviesAdapter.getCursor().close();
@@ -742,9 +750,12 @@ public class MovieListFragment extends androidx.fragment.app.Fragment implements
                         (requireActivity().getApplicationContext());
             }
 
-            // Close search field
-            if (mSearchMenuItem != null)
+            // Close search field. The query is cleared here and not only by the search view: it ignores the change
+            // when the list is not on the screen (e.g. a filter set in the detail)
+            if (mSearchMenuItem != null) {
+                mFilterQuery = "";
                 mSearchMenuItem.collapseActionView();
+            }
 
             // Swap cursor
             mMoviesAdapter.loadConfiguration(requireActivity().getBaseContext());

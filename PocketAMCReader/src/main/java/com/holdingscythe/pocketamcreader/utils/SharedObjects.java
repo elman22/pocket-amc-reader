@@ -25,6 +25,7 @@ import android.database.sqlite.SQLiteStatement;
 import com.holdingscythe.pocketamcreader.MovieListFragment;
 import com.holdingscythe.pocketamcreader.catalog.Movies;
 import com.holdingscythe.pocketamcreader.catalog.MoviesAdapter;
+import com.holdingscythe.pocketamcreader.filters.Filters;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -61,6 +62,12 @@ public class SharedObjects {
     public int selectedPosition = -1;
     public MoviesAdapter recyclerMovieAdapter;
     public MovieListFragment movieListFragment;
+    /**
+     * The filters of the list, always the latest ones. The list gets its state from the system when it is created
+     * again (e.g. after a screen rotation), but that state is saved when the list is stopped, so it does not contain a
+     * filter added later from the detail screen. The list takes the filters from here instead.
+     */
+    public Filters filters;
     public boolean moviesListActivityRefreshRequested = false;
     public boolean restartAppRequested = false;
 
