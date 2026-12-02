@@ -2,7 +2,7 @@
 
 <!--
 This file is part of Pocket AMC Reader.
-Copyright © 2010-2020 Elman <holdingscythe@zoznam.sk>
+Copyright © 2010-2026 Elman <holdingscythe@zoznam.sk>
 
 Pocket AMC Reader is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -19,6 +19,7 @@ along with Pocket AMC Reader.  If not, see <http://www.gnu.org/licenses/>.
 -->
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
@@ -111,12 +112,13 @@ along with Pocket AMC Reader.  If not, see <http://www.gnu.org/licenses/>.
                 style="@style/Label.Table"
                 android:text="@string/details_video_label" />
 
-            <LinearLayout
-                style="@style/RegularText"
+            <!-- The format may be long and wrap to more lines: it only takes the width the bitrate does not need. In a
+                 plain horizontal LinearLayout the first view took the whole width and the bitrate was squeezed to a
+                 zero width, where its text wrapped to many (empty looking) lines. -->
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="horizontal">
+                android:layout_weight="1">
 
                 <TextView
                     android:id="@+id/VideoFormat"
@@ -124,16 +126,25 @@ along with Pocket AMC Reader.  If not, see <http://www.gnu.org/licenses/>.
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/detail_basic_spacing"
-                    android:text="@string/ph_text_line" />
+                    android:text="@string/ph_text_line"
+                    app:layout_constrainedWidth="true"
+                    app:layout_constraintEnd_toStartOf="@id/VideoBitrate"
+                    app:layout_constraintHorizontal_bias="0"
+                    app:layout_constraintHorizontal_chainStyle="packed"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/VideoBitrate"
                     style="@style/RegularText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/ph_number_long" />
+                    android:text="@string/ph_number_long"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/VideoFormat"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-            </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
         </TableRow>
 
@@ -147,11 +158,13 @@ along with Pocket AMC Reader.  If not, see <http://www.gnu.org/licenses/>.
                 style="@style/Label.Table"
                 android:text="@string/details_audio_label" />
 
-            <LinearLayout
+            <!-- The format may be long and wrap to more lines: it only takes the width the bitrate does not need. In a
+                 plain horizontal LinearLayout the first view took the whole width and the bitrate was squeezed to a
+                 zero width, where its text wrapped to many (empty looking) lines. -->
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="horizontal">
+                android:layout_weight="1">
 
                 <TextView
                     android:id="@+id/AudioFormat"
@@ -159,16 +172,25 @@ along with Pocket AMC Reader.  If not, see <http://www.gnu.org/licenses/>.
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/detail_basic_spacing"
-                    android:text="@string/ph_text_line" />
+                    android:text="@string/ph_text_line"
+                    app:layout_constrainedWidth="true"
+                    app:layout_constraintEnd_toStartOf="@id/AudioBitrate"
+                    app:layout_constraintHorizontal_bias="0"
+                    app:layout_constraintHorizontal_chainStyle="packed"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/AudioBitrate"
                     style="@style/RegularText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/ph_number_long" />
+                    android:text="@string/ph_number_long"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/AudioFormat"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-            </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
         </TableRow>
 

@@ -100,6 +100,7 @@ dependencies {
     implementation libs.androidx.cardview
     implementation libs.androidx.recyclerview
     implementation libs.androidx.coordinatorlayout
+    implementation libs.androidx.constraintlayout
     implementation libs.androidx.viewpager
     implementation libs.androidx.viewpager2
     implementation libs.androidx.work.runtime
