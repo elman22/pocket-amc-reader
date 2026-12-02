@@ -51,8 +51,10 @@ import com.holdingscythe.pocketamcreader.utils.SharedObjects;
 import com.holdingscythe.pocketamcreader.utils.Utils;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -326,8 +328,7 @@ public class MovieDetailFragment extends Fragment implements OnClickListener {
             filterClick(new Filter(Movies.FILTER_VIDEO_FORMAT, Movies.FILTER_OPERATOR_EQUALS,
                 ((TextView) view).getText().toString()));
         } else if (viewId == R.id.AudioFormat) {
-            filterClick(new Filter(Movies.FILTER_AUDIO_FORMAT, Movies.FILTER_OPERATOR_EQUALS,
-                ((TextView) view).getText().toString()));
+            chooseMultivaluedFieldValue(Movies.FILTER_AUDIO_FORMAT, view);
         } else if (viewId == R.id.Resolution) {
             filterClick(new Filter(Movies.FILTER_RESOLUTION, Movies.FILTER_OPERATOR_EQUALS,
                 ((TextView) view).getText().toString()));
@@ -422,7 +423,11 @@ public class MovieDetailFragment extends Fragment implements OnClickListener {
     }
 
     /**
-     * Prepare select to pick from available values in multivalued field
+     * Prepare select to pick from available values in multivalued field (languages, subtitles, audio, actors, ...).
+     * A single value is used directly as the filter, without asking.
+     *
+     * @param field the field to filter by
+     * @param v     the text view with the values, separated by the characters set in the settings
      */
     private void chooseMultivaluedFieldValue(final FilterField field, View v) {
         final String[] availableValues = separateMultivaluedField(v);
@@ -444,10 +449,14 @@ public class MovieDetailFragment extends Fragment implements OnClickListener {
     }
 
     /**
-     * Split multivalued field into respective values
+     * Split multivalued field into respective values. Text in brackets is dropped, and a value which is listed more
+     * than once (e.g. two audio tracks in the same format) is offered only once.
+     *
+     * @param v the text view with the values
+     * @return the distinct values in the order they are listed
      */
     private String[] separateMultivaluedField(View v) {
-        ArrayList<String> availableValues = new ArrayList<>();
+        Set<String> availableValues = new LinkedHashSet<>();
         TextView multiField = (TextView) v;
         String multiValue = multiField.getText().toString();
 
